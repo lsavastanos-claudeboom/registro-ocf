@@ -7834,7 +7834,9 @@ function ultimaSettimana(){ return fase2() === 'giro2' && giorniStudio(oggiISO()
 function ordinaGiro(arr, n){
   const gg = q => { const r = stato.risultati[q.n]; return r && r.gg !== undefined ? r.gg : -1; };
   const a = shuffle(arr.slice());
-  if(n === 1) return a.sort((x, y) => (rischio(y) - rischio(x)) || (gg(x) - gg(y)));   // ostinate, poi a rischio
+  // 1° giro: prima quelle ancora sbagliate, poi quelle recuperate; dentro ciascun gruppo le ostinate per prime
+  const ko = q => { const r = stato.risultati[q.n]; return r && r.s === 'ko' ? 0 : 1; };
+  if(n === 1) return a.sort((x, y) => (ko(x) - ko(y)) || (rischio(y) - rischio(x)) || (gg(x) - gg(y)));
   return a.sort((x, y) => (Math.min(1, rischio(x)) - Math.min(1, rischio(y))) || (gg(x) - gg(y)));
 }
 // le sbagliate da riprendere dentro il giro: sbagliate di recente e di nuovo proponibili
@@ -7944,7 +7946,7 @@ function obiettivo2(iso){
 function cosaOggi2(f){
   return ({
     prima: `Il piano di febbraio parte <b>mercoledì 9 dicembre</b>. Fino ad allora i test sono come l'esame, a caso da tutta la banca.`,
-    giro1: `<b>1° giro: le domande a rischio.</b> Fino al 23 dicembre si lavora sulle domande sbagliate almeno una volta, prima le ostinate. Ogni test ha la forma dell'esame; finite tutte, le ostinate tornano una seconda volta.`,
+    giro1: `<b>1° giro: le domande a rischio.</b> Fino al 23 dicembre si lavora sulle domande sbagliate almeno una volta: prima quelle ancora da recuperare (ostinate per prime), poi quelle già recuperate, per rinforzarle. Ogni test ha la forma dell'esame; finite tutte, le ostinate tornano una seconda volta.`,
     coda: `<b>Fine del 1° giro.</b> Si chiudono le domande del giro rimaste, sempre partendo da quelle che non vedi da più tempo.`,
     'natale-sim': `<b>Oggi: una simulazione d'esame.</b> Usa il tasto «Simulazione esame», con il timer, come all'esame.`,
     'natale-ost': `<b>Oggi: un test di ostinate.</b> Usa il tasto «Ostinate da 2 punti».`,
