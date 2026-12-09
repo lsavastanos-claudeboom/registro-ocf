@@ -5772,7 +5772,7 @@ function mostraTab(pref, v, salva){
   if(salva) try{ localStorage.setItem(salva, v); }catch(e){}
 }
 function mostraBd(v){ bdVista = v; mostraTab('bd', v, 'ocf_bd_vista'); }
-// ---------- i giri: la banca dati riparte da zero il 30 novembre e il 13 gennaio ----------
+// ---------- i giri: la banca dati riparte da zero a ogni giro (1° giro: solo domande a rischio) ----------
 // stato.giri[g][numero] = 1 giusta / 0 sbagliata: l'ultima risposta data a quella domanda dentro il giro g.
 // Lo storico completo (stato.risultati) non si tocca: serve al piano per l'ordine delle domande.
 function giroDi(iso){ iso = iso || oggiISO(); return iso >= C2.giro2Dal ? 2 : iso >= C2.inizio ? 1 : 0; }
@@ -5801,17 +5801,19 @@ function renderCampo(){
   const msg = $('bd-msg'), fmt = fmtN;
   let m = '';
   if(bdGiro === 'storico') m = gOra === 0
-      ? `<div class="bd-avviso"><b>Dal 30 novembre si riparte da zero.</b> Con il 1° giro ogni domanda va rivista: nella scheda «1° giro» il conteggio ricomincia e cresce a ogni test.</div>`
+      ? `<div class="bd-avviso"><b>Dal ${dataBreve(C2.inizio)} si riparte da zero.</b> Nella scheda «1° giro» il conteggio ricomincia e cresce a ogni test.</div>`
       : `<p class="bd-nota-g">Tutto quello che hai fatto da agosto. Per il giro in corso apri «${gOra}° giro».</p>`;
-  else if(bdGiro === '1' && oggi < C2.inizio) m = `<div class="bd-avviso">Il <b>1° giro</b> parte <b>lunedì 30 novembre</b>: da quel giorno ogni domanda che fai si colora qui, verde se la sai e rossa se la sbagli.</div>`;
-  else if(bdGiro === '2' && oggi < C2.giro2Dal) m = `<div class="bd-avviso">Il <b>2° giro</b> parte il <b>13 gennaio</b> e ricomincia da zero: prima le domande sicure, poi quelle a rischio e le ostinate.</div>`;
-  else if(bdGiro === '2'){ const g1 = contaGiro(bancaUfficiale(), 1);
+  else if(bdGiro === '1' && oggi < C2.inizio) m = `<div class="bd-avviso">Il <b>1° giro</b> parte il <b>${dataBreve(C2.inizio)}</b>: da quel giorno ogni domanda a rischio che fai si colora qui, verde se la sai e rossa se la sbagli.</div>`;
+  else if(bdGiro === '1') m = `<p class="bd-nota-g">Il 1° giro riguarda le domande a rischio, cioè sbagliate almeno una volta (fino al ${dataBreve(C2.fineGiro1)}).</p>`;
+  else if(bdGiro === '2' && oggi < C2.giro2Dal) m = `<div class="bd-avviso">Il <b>2° giro</b> parte l'<b>${dataBreve(C2.giro2Dal)}</b> e rifà tutta la banca da zero: prima le domande sicure, poi quelle a rischio e le ostinate.</div>`;
+  else if(bdGiro === '2'){ const g1 = contaGiro(bancaGiro(1), 1);
     m = `<p class="bd-nota-g">1° giro chiuso: <b>${fmt(g1.ok)}</b> giuste su ${fmt(g1.n)} (${g1.n ? Math.round(100 * g1.ok / g1.n) : 0}%).</p>`; }
   if(msg) msg.innerHTML = m;
   if(bdGiro === 'storico') renderCampoStorico(); else renderCampoGiro(+bdGiro);
 }
+function bancaGiro(g){ return g === 1 ? bancaUfficiale().filter(q => rischio(q) >= 1) : bancaUfficiale(); }
 function renderCampoGiro(g){
-  const fmt = fmtN, B = bancaUfficiale(), T = contaGiro(B, g);
+  const fmt = fmtN, B = bancaGiro(g), T = contaGiro(B, g);
   const pc = (a, b) => b ? Math.round(100 * a / b) : 0;
   const OK = 'var(--vidimato)', KO = 'var(--lacca)', DV = 'var(--nuova)';
   const tabsPt = `<span class="pt-tabs" role="group" aria-label="Quali punti">${[['tutti', 'Tutti'], ['2', 'Da 2'], ['1', 'Da 1']].map(([v, l]) => `<button type="button" data-ptv="${v}" aria-pressed="${bdPtVista === v}">${l}</button>`).join('')}</span>`;
@@ -5822,7 +5824,7 @@ function renderCampoGiro(g){
     const pOk = L ? T['ok' + L] : T.pOk, pTot = L ? T['l' + L] : T.pTot;
     tot.innerHTML = `<div class="bd-kpi">
       <div class="kpi-b">
-        <div class="kl">Domande nel giro</div>
+        <div class="kl">${g === 1 ? 'Domande a rischio' : 'Domande nel giro'}</div>
         <div class="tor">${torta([[T.ok, OK], [T.ko, KO], [T.dv, DV]], 108, pc(T.ok, T.n) + '%', 'giuste', `${T.ok} giuste su ${T.n} nel ${g}° giro`)}</div>
         <div class="tot"><b>${fmt(T.ok + T.ko)}</b> viste su ${fmt(T.n)}</div>
         <div class="lg">
@@ -5965,7 +5967,7 @@ function previstoGiorno(iso){
   const f = fase2(iso), ora = fase2();
   if(!['giro1', 'coda', 'giro2', 'natale-sim', 'natale-ost', 'vigilia'].includes(f)) return 0;
   if(f === 'giro1' || f === 'coda') return (ora === 'giro1' || ora === 'coda') ? obiettivo2() : 4 * N_TEST;
-  if(f === 'giro2') return ora === 'giro2' ? obiettivo2() : 5 * N_TEST;
+  if(f === 'giro2') return ora === 'giro2' ? obiettivo2() : stimaGiro2();
   return N_TEST;
 }
 let piVista = 'sett';
@@ -6004,7 +6006,7 @@ function renderPiano(){
   }).join('');
   const f = fase2(), prevOggi = previstoGiorno(oggi), gOggi = stato.giorni[oggi];
   const fatteOggi = gOggi ? (gOggi.ok || 0) + (gOggi.ko || 0) : 0;
-  const nGiro = oggi < C2.giro2Dal ? 1 : 2, totB = bancaUfficiale().length, visteGiro = totB - poolGiro(nGiro).length;
+  const nGiro = oggi < C2.giro2Dal ? 1 : 2, totB = totGiro(nGiro), visteGiro = Math.max(0, totB - poolGiro(nGiro).length);
   const cosa = iso => {
     const ff = fase2(iso), p = previstoGiorno(iso);
     if(ff === 'natale-sim') return 'simulazione d\'esame';
@@ -6022,7 +6024,7 @@ function renderPiano(){
     <div class="ps-leg">${prevSett ? '<span><i class="stato-p sem-ok"></i>piano fatto</span><span><i class="stato-p sem-mid"></i>a metà</span><span><i class="stato-p sem-ko"></i>poco</span><span><i class="ps-leg-obj"></i>previste</span>' : '<span><i class="stato-p" style="background:var(--salda2)"></i>domande fatte</span>'}</div>
     <div class="ps-rias">
       <div>Fatte questa settimana<b>${fmt(fatteSett)}${prevSett ? ` <small>di ${fmt(prevSett)}</small>` : ''}</b></div>
-      ${f === 'prima' ? `<div>Il piano parte<b>lun 30 nov</b></div>` : `<div>${nGiro}° giro<b>${Math.round(100 * visteGiro / totB)}% <small>${fmt(visteGiro)} di ${fmt(totB)}</small></b></div>`}
+      ${f === 'prima' ? `<div>Il piano parte<b>${dataBreve(C2.inizio)}</b></div>` : `<div>${nGiro}° giro${nGiro === 1 ? ' · a rischio' : ''}<b>${Math.round(100 * visteGiro / totB)}% <small>${fmt(visteGiro)} di ${fmt(totB)}</small></b></div>`}
     </div>
     <ul class="ps-pross">
       <li><span><b>Oggi</b></span><span>${prevOggi ? (resto ? `ancora ${fmt(resto)} domande · ${Math.ceil(resto / N_TEST)} test` : 'fatto, brava!') : cosa(oggi)}</span></li>
@@ -6031,13 +6033,13 @@ function renderPiano(){
   // tutto il piano: le fasi, con il segno di oggi
   const esame = dataEsameVera(), da = numIso(C2.inizio), a = numIso(esame);
   const span = Math.max(1, a - da + 1);
-  const fasi = [['f-giro', '1° giro', C2.inizio, C2.fineGiro1], ['f-nat', 'Natale', '2026-12-23', '2026-12-30'], ['f-pausa', 'Pausa', C2.pausaDal, C2.pausaAl],
-                ['f-coda', 'Fine', C2.codaDal, C2.codaAl], ['f-giro', '2° giro', C2.giro2Dal, isoPiu(esame, -2)], ['f-vig', 'V', isoPiu(esame, -1), esame]];
+  const fasi = [['f-giro', '1° giro', C2.inizio, C2.fineGiro1], ['f-pausa', 'Vacanze', C2.pausaDal, C2.pausaAl],
+                ['f-giro', '2° giro', C2.giro2Dal, isoPiu(esame, -2)], ['f-vig', 'V', isoPiu(esame, -1), esame]];
   const pos = Math.min(100, Math.max(0, 100 * (oggiN - da + 0.5) / span));
   const pf = $('pi-fasi');
-  if(pf) pf.innerHTML = `<div class="pf-tit">Piano per l'esame <b>${delEsame()}</b>${oggiN >= da ? ` · giorno ${Math.min(span, oggiN - da + 1)} di ${span}` : ` · parte lunedì 30 novembre`}</div>
+  if(pf) pf.innerHTML = `<div class="pf-tit">Piano per l'esame <b>${delEsame()}</b>${oggiN >= da ? ` · giorno ${Math.min(span, oggiN - da + 1)} di ${span}` : ` · parte il ${dataBreve(C2.inizio)}`}</div>
     <div class="pf-bar">${fasi.map(([c, nome, dal, al]) => `<i class="${c}" style="width:${100 * (numIso(al) - numIso(dal) + 1) / span}%" title="${nome}: ${dataBreve(dal)} – ${dataBreve(al)}">${nome}</i>`).join('')}${oggiN >= da && oggiN <= a ? `<span class="pf-oggi" style="left:${pos}%" title="oggi"></span>` : ''}</div>
-    <div class="pf-date"><span>30 nov</span><span>23 dic</span><span>8 gen</span><span>${dataBreve(esame)}</span></div>`;
+    <div class="pf-date"><span>${dataBreve(C2.inizio)}</span><span>${dataBreve(C2.pausaDal)}</span><span>${dataBreve(C2.giro2Dal)}</span><span>${dataBreve(esame)}</span></div>`;
   mostraTab('pi', piVista);
 }
 
@@ -6128,8 +6130,8 @@ function renderCome(){
   // per oggi
   const pOggi = previstoGiorno(oggi), gO = stato.giorni[oggi], fO = gO ? (gO.ok || 0) + (gO.ko || 0) : 0, resto = Math.max(0, pOggi - fO);
   const perOggi = ({'natale-sim': 'fai la simulazione d\'esame, con il timer.', 'natale-ost': 'un test di ostinate da 2 punti.',
-    vigilia: 'giornata leggera: un test al massimo, poi riposo.', esame: 'in bocca al lupo!', pausa: 'pausa, si riparte l\'8 gennaio.',
-    riposo: 'riposo. Se fai un test conta lo stesso.', prima: 'test liberi, il piano parte lunedì 30 novembre.'})[f]
+    vigilia: 'giornata leggera: un test al massimo, poi riposo.', esame: 'in bocca al lupo!', pausa: 'vacanze: niente di obbligatorio, si riparte l\'8 gennaio.',
+    riposo: 'riposo. Se fai un test conta lo stesso.', prima: 'test liberi, il piano parte il ' + dataBreve(C2.inizio) + '.'})[f]
     || (pOggi ? (resto ? `segui il piano. Ancora ${fmt(resto)} domande, circa ${Math.ceil(resto / N_TEST)} test.` : 'il piano di oggi è fatto. Brava!') : 'segui il piano.');
   const boxOggi = `<div class="cm-oggi"><b>Per oggi:</b> ${perOggi}</div>`;
 
@@ -6152,7 +6154,7 @@ function renderCome(){
   const S = numeriPeriodo(7, 1), R = S, P = numeriPeriodo(14, 8), RP = P;
   const rit = R.ritmo, rCol = rit === null ? 'ok' : rit >= 90 ? 'ok' : rit >= 70 ? 'mid' : 'ko';
   const rTxt = rit === null
-    ? (f === 'prima' ? `${fmt(R.fatte)} domande fatte. Il piano parte lunedì 30 novembre.` : `${fmt(R.fatte)} domande fatte: in questi giorni il piano non chiedeva niente.`)
+    ? (f === 'prima' ? `${fmt(R.fatte)} domande fatte. Il piano parte il ${dataBreve(C2.inizio)}.` : `${fmt(R.fatte)} domande fatte: in questi giorni il piano non chiedeva niente.`)
     : `${fmt(R.fattePiano)} domande su ${fmt(R.prev)} previste${rit >= 90 ? ': sei in linea con il piano.' : rit >= 70 ? ': quasi in linea, il resto si recupera nei prossimi giorni.' : ': il piano ridistribuisce il resto sui giorni che mancano.'}`;
   const dM = S.media !== null && P.media !== null ? S.media - P.media : null;
   const pTxt = S.media === null ? 'Nessun test da almeno 20 domande negli ultimi 7 giorni.'
@@ -7225,7 +7227,7 @@ function sottoBlocco(){
 
 // Esame di febbraio (deciso il 22 novembre): la data si cambia dall'app quando arriva la
 // convocazione (stato.dataEsame). DATA_ESAME resta l'ultimo giorno di test, cioe' la vigilia.
-const ESAME_FEB_PREDEF = '2027-02-04';
+const ESAME_FEB_PREDEF = '2027-02-05';
 let DATA_ESAME = '2027-02-03';
 let ESAME_BREVE = '4 febbraio', ESAME_GIORNO = 'giovedì 4 febbraio';
 function dataEsameVera(){
@@ -7754,12 +7756,16 @@ function componiComeEsame(){
 //     poi le a rischio, per ultime le ostinate, cosi' all'esame le piu' fragili sono le piu'
 //     fresche; nell'ultima settimana le ostinate tornano una seconda volta.
 // La vigilia e' leggera. Il giorno dell'esame si cambia dall'app.
+// AGGIORNATO il 9 dicembre: il piano parte oggi. Prima delle vacanze (9–23 dic, 4 test al giorno)
+// il 1° giro lavora solo sulle domande a rischio, ostinate per prime, poi di nuovo le ostinate;
+// 24 dic – 7 gen pausa libera; dall'8 gennaio il 2° giro rifa' tutta la banca, cosi' ogni domanda
+// e' rivista nelle tre settimane prima dell'esame. La data d'esame si sa il 18 dicembre (dal 5 feb).
 const C2 = {
-  inizio: '2026-11-30', fineGiro1: '2026-12-22',
-  natale: {'2026-12-23': 'sim', '2026-12-24': 'riposo', '2026-12-25': 'riposo', '2026-12-26': 'ost',
-           '2026-12-27': 'sim', '2026-12-28': 'ost', '2026-12-29': 'sim', '2026-12-30': 'ost'},
-  pausaDal: '2026-12-31', pausaAl: '2027-01-07',
-  codaDal: '2027-01-08', codaAl: '2027-01-12', giro2Dal: '2027-01-13'
+  inizio: '2026-12-09', fineGiro1: '2026-12-23',
+  natale: {},
+  pausaDal: '2026-12-24', pausaAl: '2027-01-07',
+  codaDal: '2027-01-08', codaAl: '2027-01-07',      // niente coda: intervallo vuoto
+  giro2Dal: '2027-01-08'
 };
 function numIso(iso){ return Math.floor(new Date(iso + 'T00:00:00Z').getTime() / 86400000); }
 function cicloFeb(){ return true; }
@@ -7785,11 +7791,9 @@ const NOMI_FASE2 = {prima: 'In attesa del piano', giro1: '1° giro', coda: 'Fine
 function blocchiPiano2(){
   const esame = dataEsameVera();
   return [
-    {id: 'giro1', nome: '1° giro', dal: C2.inizio, al: C2.fineGiro1, ritmo: '4 test al giorno'},
-    {id: 'natale', nome: 'Natale', dal: '2026-12-23', al: '2026-12-30', ritmo: '1 test al giorno (non il 24 e il 25)'},
-    {id: 'pausa', nome: 'Pausa', dal: C2.pausaDal, al: C2.pausaAl, ritmo: 'niente'},
-    {id: 'coda', nome: 'Fine del 1° giro', dal: C2.codaDal, al: C2.codaAl, ritmo: '4 test al giorno'},
-    {id: 'giro2', nome: '2° giro', dal: C2.giro2Dal, al: isoPiu(esame, -2), ritmo: '5 test al giorno'},
+    {id: 'giro1', nome: '1° giro: domande a rischio', dal: C2.inizio, al: C2.fineGiro1, ritmo: '4 test al giorno'},
+    {id: 'pausa', nome: 'Vacanze', dal: C2.pausaDal, al: C2.pausaAl, ritmo: 'libere'},
+    {id: 'giro2', nome: '2° giro: tutta la banca', dal: C2.giro2Dal, al: isoPiu(esame, -2), ritmo: 'circa 4 test al giorno'},
     {id: 'vigilia', nome: 'Vigilia', dal: isoPiu(esame, -1), al: isoPiu(esame, -1), ritmo: 'leggera'}];
 }
 // categoria di rischio di una domanda: 0 sicura (mai sbagliata), 1 a rischio, 2 ostinata (sbagliata 2+ volte)
@@ -7801,7 +7805,18 @@ function vistaDal(q, dalNum){ const r = stato.risultati[q.n]; return !!(r && r.g
 // le domande ancora da fare in un giro
 function poolGiro(n, materia){
   const dal = numIso(n === 1 ? C2.inizio : C2.giro2Dal);
-  return QUESTIONS.filter(q => !fuoriBanca(q) && (!materia || q.t === materia) && !vistaDal(q, dal));
+  return QUESTIONS.filter(q => !fuoriBanca(q) && (!materia || q.t === materia) && !vistaDal(q, dal) && (n !== 1 || rischio(q) >= 1));
+}
+// quante domande ha il giro: il 1° solo quelle a rischio, il 2° tutta la banca
+function totGiro(n){ return QUESTIONS.filter(q => !fuoriBanca(q) && (n !== 1 || rischio(q) >= 1)).length; }
+// 1° giro finito: secondo passaggio, prima le ostinate poi le altre a rischio, viste nel giro da almeno 4 giorni
+function poolBisGiro1(materia){
+  const dal = numIso(C2.inizio), oggi = oggiNum();
+  return QUESTIONS.filter(q => {
+    if(fuoriBanca(q) || (materia && q.t !== materia) || rischio(q) < 1) return false;
+    const r = stato.risultati[q.n];
+    return r && r.gg !== undefined && r.gg >= dal && oggi - r.gg >= 4;
+  });
 }
 // ostinate gia' viste nel 2° giro da almeno 4 giorni: il secondo passaggio dell'ultima settimana
 function poolOstinateBis(materia){
@@ -7819,7 +7834,7 @@ function ultimaSettimana(){ return fase2() === 'giro2' && giorniStudio(oggiISO()
 function ordinaGiro(arr, n){
   const gg = q => { const r = stato.risultati[q.n]; return r && r.gg !== undefined ? r.gg : -1; };
   const a = shuffle(arr.slice());
-  if(n === 1) return a.sort((x, y) => gg(x) - gg(y));
+  if(n === 1) return a.sort((x, y) => (rischio(y) - rischio(x)) || (gg(x) - gg(y)));   // ostinate, poi a rischio
   return a.sort((x, y) => (Math.min(1, rischio(x)) - Math.min(1, rischio(y))) || (gg(x) - gg(y)));
 }
 // le sbagliate da riprendere dentro il giro: sbagliate di recente e di nuovo proponibili
@@ -7840,7 +7855,7 @@ function componiGiro(n){
     let nRip = Math.min(Math.round(quota * quotaRip), rip.length);
     const pres = {1: 0, 2: 0};
     for(const q of rip){ if(nRip <= 0) break; if(prendi(q)){ pres[livelloQ(q)]++; nRip--; } }
-    const ord = ordinaGiro(poolGiro(n, a), n).filter(q => !presi.has(q.n));
+    const ord = ordinaGiro(poolGiro(n, a), n).concat(n === 1 ? ordinaGiro(poolBisGiro1(a), 1) : []).filter(q => !presi.has(q.n));
     [1, 2].forEach(L => {
       let manca = Math.max(0, vuole[L] - pres[L]);
       for(const q of ord){ if(manca <= 0) break; if(livelloQ(q) === L && prendi(q)) manca--; }
@@ -7864,7 +7879,7 @@ function componiOstinate(){
 // il test che il piano propone oggi
 function componiPiano2(){
   const f = fase2();
-  if(f === 'giro1' || f === 'coda') return poolGiro(1).length ? componiGiro(1) : componiComeEsame();
+  if(f === 'giro1' || f === 'coda') return componiGiro(1);
   if(f === 'giro2') return componiGiro(2);
   if(f === 'natale-ost') return componiOstinate();
   return componiComeEsame();                       // simulazione, pausa, riposo, vigilia
@@ -7888,6 +7903,7 @@ function infoProssimo2(){
 }
 function descrizioneProssimo2(){
   const f = fase2(), I = infoProssimo2();
+  if(I.giro === 1 && !I.nGiro) return `${I.D.length} domande · secondo passaggio delle domande a rischio`;
   if(I.giro) return I.nRipresa ? `${I.D.length} domande · ${I.nGiro} del ${I.giro}° giro, ${I.nRipresa} sbagliate da riprendere` : `${I.D.length} domande del ${I.giro}° giro`;
   if(f === 'natale-ost') return `${I.D.length} domande · sbagliate più volte`;
   return `${I.D.length} domande · a caso, come all'esame`;
@@ -7907,15 +7923,16 @@ function giorniGiro(n){
   }
   return giorniStudio(oggi > C2.giro2Dal ? oggi : C2.giro2Dal, isoPiu(dataEsameVera(), -2)).length;
 }
+// prima che parta il 2° giro: quante domande al giorno chiedera' (tutta la banca sui suoi giorni)
+function stimaGiro2(){
+  const gg = Math.max(1, giorniStudio(C2.giro2Dal, isoPiu(dataEsameVera(), -2)).length);
+  return Math.max(240, Math.min(330, Math.round(totGiro(2) / 0.92 / gg / 10) * 10));
+}
 // l'obiettivo del giorno, in domande: il resto del giro diviso sui giorni che restano
 function obiettivo2(iso){
   const f = fase2(iso);
   if(f === 'natale-sim' || f === 'natale-ost' || f === 'vigilia') return N_TEST;
-  if(f === 'giro1' || f === 'coda'){
-    const resto = poolGiro(1).length, gg = Math.max(1, giorniGiro(1));
-    if(!resto) return 4 * N_TEST;
-    return Math.max(180, Math.min(300, Math.round(resto / 0.85 / gg / 10) * 10));
-  }
+  if(f === 'giro1' || f === 'coda') return 4 * N_TEST;      // dicembre: 4 test al giorno, fissi
   if(f === 'giro2'){
     // il secondo passaggio delle ostinate sta dentro la quota di ripasso dell'ultima settimana
     const resto = poolGiro(2).length, gg = Math.max(1, giorniGiro(2));
@@ -7926,13 +7943,13 @@ function obiettivo2(iso){
 }
 function cosaOggi2(f){
   return ({
-    prima: `Il piano di febbraio parte <b>lunedì 30 novembre</b>. Fino ad allora i test sono come l'esame, a caso da tutta la banca.`,
-    giro1: `<b>1° giro di tutta la banca.</b> Ogni test ha la forma dell'esame: quasi tutte domande del giro, partendo da quelle che non vedi da più tempo, più qualche sbagliata del giro da riprendere.`,
+    prima: `Il piano di febbraio parte <b>mercoledì 9 dicembre</b>. Fino ad allora i test sono come l'esame, a caso da tutta la banca.`,
+    giro1: `<b>1° giro: le domande a rischio.</b> Fino al 23 dicembre si lavora sulle domande sbagliate almeno una volta, prima le ostinate. Ogni test ha la forma dell'esame; finite tutte, le ostinate tornano una seconda volta.`,
     coda: `<b>Fine del 1° giro.</b> Si chiudono le domande del giro rimaste, sempre partendo da quelle che non vedi da più tempo.`,
     'natale-sim': `<b>Oggi: una simulazione d'esame.</b> Usa il tasto «Simulazione esame», con il timer, come all'esame.`,
     'natale-ost': `<b>Oggi: un test di ostinate.</b> Usa il tasto «Ostinate da 2 punti».`,
     riposo: `<b>Oggi riposo.</b> Se fai un test conta lo stesso, ma il piano non chiede niente.`,
-    pausa: `<b>Pausa.</b> Si riparte l'8 gennaio.`,
+    pausa: `<b>Vacanze.</b> Il piano non chiede niente: se ti va, al massimo una simulazione. Si riparte l'8 gennaio con il 2° giro.`,
     giro2: `<b>2° giro di tutta la banca.</b> Prima le domande sicure, poi quelle a rischio e le ostinate: così all'esame le più fragili sono le più fresche. Nell'ultima settimana le ostinate tornano una seconda volta.`,
     vigilia: `<b>Vigilia dell'esame: giornata leggera.</b> Un test o una simulazione al massimo, poi riposo.`,
     esame: `<b>Oggi è il giorno dell'esame.</b> In bocca al lupo!`,
@@ -8018,13 +8035,13 @@ function prospetto2(){
   return {fase: NOMI_FASE2[f], semaforo: 'ok',
     titolo: `Piano per l'esame ${delEsame()}`,
     voci: [
-      {n: fmtN(oggi < C2.giro2Dal ? tot - r1 : tot - r2), t: `viste nel ${oggi < C2.giro2Dal ? '1°' : '2°'} giro su ${fmtN(tot)}`},
+      {n: fmtN(oggi < C2.giro2Dal ? totGiro(1) - r1 : tot - r2), t: `viste nel ${oggi < C2.giro2Dal ? '1°' : '2°'} giro su ${fmtN(oggi < C2.giro2Dal ? totGiro(1) : tot)}`},
       {n: fmtN(aRischio), t: 'a rischio (sbagliate almeno una volta)'},
       {n: fmtN(ost), t: 'ostinate (sbagliate 2+ volte)'}],
     messaggi: [
       {cls: 'bene', txt: cosaOggi2(f)},
       {cls: '', txt: `<ol class="c2-blocchi">${blocchi}</ol>`},
-      {cls: '', txt: `Perché due giri: all'esame del 19 novembre le domande non viste da più di 14 giorni sono andate al 68%, quelle viste di recente all'84%. ${campoDataEsame()}`}]};
+      {cls: '', txt: `Perché così: all'esame del 19 novembre le domande non viste da più di 14 giorni sono andate al 68%, quelle viste di recente all'84%. Per questo tutta la banca si rifà dopo le vacanze, nelle tre settimane prima dell'esame; a dicembre si sistemano le domande deboli. ${campoDataEsame()}`}]};
 }
 
 // Ultimi giorni (deciso il 12 novembre): fra le sbagliate di Matematica passano per prime
@@ -9367,7 +9384,7 @@ function renderCalendario2(){
     const fatte = g ? (g.ok || 0) + (g.ko || 0) : 0;
     const studio = ['giro1', 'coda', 'giro2', 'natale-sim', 'natale-ost', 'vigilia'].includes(f);
     const previsto = !studio ? 0 : (f === 'giro1' || f === 'coda') ? ((fase2() === 'giro1' || fase2() === 'coda') ? obOggi : 4 * N_TEST)
-      : f === 'giro2' ? (fase2() === 'giro2' ? obOggi : 5 * N_TEST) : N_TEST;
+      : f === 'giro2' ? (fase2() === 'giro2' ? obOggi : stimaGiro2()) : N_TEST;
     let stt, val, sotto;
     if(n === oggi){ stt = 'oggi'; val = previsto ? fmtN(previsto) : '—'; sotto = `fatte ${fmtN(fatte)}`; }
     else if(n > oggi){ stt = studio ? 'futuro' : (f === 'esame' ? 'finale' : 'riposo'); val = previsto ? fmtN(previsto) : (f === 'esame' ? '★' : '—'); sotto = ETI[f] || ''; }
@@ -9382,9 +9399,9 @@ function renderCalendario2(){
     + `Se un giorno fai meno, il resto del giro si ridistribuisce sui giorni rimasti.`;
   const r1 = poolGiro(1).length, r2 = poolGiro(2).length;
   $('cal-riass').innerHTML = (oggiISO() < C2.giro2Dal
-      ? `1° giro: restano <b>${fmtN(r1)}</b> domande da vedere entro il ${dataLunga(C2.codaAl)} (${giorniGiro(1)} giorni di studio).`
+      ? `1° giro: restano <b>${fmtN(r1)}</b> domande a rischio da vedere entro il ${dataLunga(C2.fineGiro1)} (${giorniGiro(1)} giorni di studio).`
       : `2° giro: restano <b>${fmtN(r2)}</b> domande da vedere entro il ${dataLunga(isoPiu(dataEsameVera(), -2))} (${giorniGiro(2)} giorni di studio).`)
-    + `<br>Dal 30 novembre: <b>${pieni}</b> ${pieni === 1 ? 'giornata piena' : 'giornate piene'}, <b>${parz}</b> a mezzo servizio, <b>${salt}</b> saltate.`;
+    + `<br>Dal ${dataBreve(C2.inizio)}: <b>${pieni}</b> ${pieni === 1 ? 'giornata piena' : 'giornate piene'}, <b>${parz}</b> a mezzo servizio, <b>${salt}</b> saltate.`;
 }
 function renderCalendario(){
   if(cicloFeb()) return renderCalendario2();
