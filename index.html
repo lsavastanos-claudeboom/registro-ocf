@@ -1151,6 +1151,31 @@ body:has(#ev-bar:not(.nascosto)) #sg-btn{visibility:hidden;}
 .oc-gruppo{font-size:1.1rem; margin:28px 0 10px; color:var(--testo);}
 .oc-mod{border:1px solid rgba(var(--velo),.13); border-radius:14px; margin-bottom:9px; background:rgba(var(--velo),.04);} .oc-mod summary{padding:14px 16px; line-height:1.35;} .oc-mt{flex:1; min-width:0;} .oc-mt small{display:block; font-weight:500; font-size:.82rem; color:var(--nebbia); margin-top:2px;} .oc-mod > div{padding:4px 8px 10px; border-top:1px solid rgba(var(--velo),.1);} .oc-mod summary::after{margin-left:4px;}
 .oc-lez{display:flex; gap:11px; align-items:baseline; line-height:1.4;} .oc-lez > i{font-style:normal; font-size:.8rem; min-width:1.5em; text-align:right; color:var(--nebbia); font-variant-numeric:tabular-nums;} .oc-lez > span:not(.oc-n){flex:1; min-width:0;} #oc-lezione .oc-lez > i{color:var(--in2);} .oc-sez{padding:14px 12px 4px;}
+
+/* ---------- indice come percorso ---------- */
+.oc-cima{display:flex; gap:9px; margin-bottom:12px;} .oc-cima .oc-seg{flex:1; margin:0;}
+#oc-ev-apri{flex:none; display:flex; align-items:center; gap:5px; border:0; border-radius:var(--r-int); padding:0 12px; min-width:58px; justify-content:center; background:rgba(var(--velo),.07); color:var(--testo); font:700 .88rem var(--f-testo); cursor:pointer;} #oc-ev-apri svg{width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+#disp-tabs-ocf{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:0 16px 2px;} #disp-tabs-ocf::-webkit-scrollbar{display:none;} #disp-tabs-ocf .disp-tab{flex:none;}
+#oc-percorso{--pg:#103F2F; --in:#E9F3EC; --in2:#A9C9B8; --ln:rgba(230,242,234,.15); --tn:#17513D; --ac:#A8D5BA; --sac:#0F3D2E; --via:#2F6B52; padding:0; overflow:hidden; background:var(--pg); color:var(--in); border:1px solid var(--ln);}
+:root[data-tema="chiaro"] #oc-percorso{--pg:#F9FCF8; --in:#0F3D2E; --in2:#47685A; --ln:rgba(15,61,46,.15); --tn:#E6F2EA; --ac:#166534; --sac:#F9FCF8; --via:#C9DACF;}
+.oc-eroe{background:#0A2E22; color:#F9FCF8; padding:24px 20px 20px;} :root[data-tema="chiaro"] .oc-eroe{background:#0F3D2E;} .oc-eroe h2{display:block; font:600 1.72rem/1.15 var(--f-display); letter-spacing:-.015em; margin:0; color:inherit;} .oc-eroe p{margin:6px 0 0; font-size:.92rem; color:#A8D5BA;}
+.oc-prog{height:6px; border-radius:3px; background:rgba(168,213,186,.2); margin-top:14px;} .oc-prog i{display:block; height:6px; border-radius:3px; background:#A8D5BA; min-width:0;}
+.oc-eroe .oc-riprendi{margin:18px 0 0; background:#A8D5BA; color:#0F3D2E;} .oc-riprendi span{flex:1; min-width:0;} .oc-riprendi::after{content:"→"; font-size:1.2rem;} @media (hover:hover){ .oc-eroe .oc-riprendi:hover{background:#C4E5D1;} }
+.oc-via-corpo{padding:18px 20px 22px;} #oc-percorso .oc-cerca{background:var(--tn); border-color:transparent; color:var(--in); margin-bottom:6px;} #oc-percorso .oc-cerca::placeholder{color:var(--in2);} #oc-percorso .oc-ris{color:var(--in); border-color:var(--ln); background:none;} #oc-percorso :is(.nota,.oc-ris small){color:var(--in2);}
+#oc-percorso .oc-gruppo{font-size:1.08rem; color:var(--ac); margin:26px 0 12px;} .oc-tappe{margin-top:18px;} .oc-gruppo + .oc-tappe{margin-top:0;}
+.oc-tappa{position:relative; padding-bottom:8px;} .oc-tappa::before{content:""; position:absolute; left:18px; top:42px; bottom:-6px; width:2px; background:var(--via);} .oc-tappa.fatta::before{background:var(--ac);} .oc-tappa:last-child::before{display:none;}
+.oc-tappa summary{display:grid; grid-template-columns:38px minmax(0,1fr) auto; gap:14px; align-items:start; padding:6px 0; cursor:pointer; list-style:none; border-radius:12px;} .oc-tappa summary::-webkit-details-marker{display:none;}
+.oc-bollo{position:relative; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:700 .92rem var(--f-testo); font-variant-numeric:tabular-nums; background:var(--pg); border:2px solid var(--via); color:var(--in2);} .oc-bollo svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round;}
+.avviata .oc-bollo{border-color:var(--ac); color:var(--ac);} .fatta .oc-bollo{background:var(--ac); border-color:var(--ac); color:var(--sac);} .oc-tappa.qui .oc-bollo{background:#FAE08A; border-color:#D9A21B; color:#3d2f00;}
+.oc-tappa .oc-mt{font-size:1.04rem; font-weight:600; line-height:1.32; padding-top:7px;} .oc-tappa .oc-mt small{color:var(--in2); font-size:.85rem; margin-top:3px;} .oc-tappa.qui .oc-mt{font-size:1.14rem; font-weight:700; padding-top:5px;} .oc-tappa .oc-n{margin-top:11px;}
+@media (hover:hover){ .oc-tappa summary:hover .oc-mt{color:var(--ac);} }
+.oc-tappa-lez{margin:2px 0 10px 40px;} .oc-tappa.qui .oc-tappa-lez{margin-left:52px;} #oc-percorso .oc-lez{color:var(--in); font-size:.95rem; padding:10px 12px;} #oc-percorso .oc-lez > i{color:var(--in2);} #oc-percorso .oc-sez{color:var(--in2);} #oc-percorso .oc-lez.qui{background:var(--tn); font-weight:700;}
+.oc-lez.letta > span{opacity:1;} .oc-lez i svg{width:15px; height:15px; fill:none; stroke:var(--ac); stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:-2px;} #oc-percorso .oc-lez.letta:not(.qui){color:var(--in2);}
+.oc-tutte{border:0; background:none; color:var(--ac); font:700 .88rem var(--f-testo); padding:11px 12px; cursor:pointer;}
+.oc-gest{display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; margin-top:28px; padding-top:14px; border-top:1px solid var(--ln); font-size:.82rem; color:var(--in2);} .oc-gest button{border:0; background:none; padding:9px 0; font:700 .82rem var(--f-testo); color:var(--ac); cursor:pointer;}
+.oc-letta{display:flex; align-items:center; justify-content:center; gap:9px; width:100%; margin-top:32px; border:1.5px solid var(--ac); border-radius:14px; padding:13px; background:none; color:var(--ac); font:700 .95rem var(--f-testo); cursor:pointer;} .oc-letta svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;} .oc-letta[aria-pressed=true]{background:var(--tn); border-color:transparent;} #oc-lezione .oc-piede{margin-top:12px; padding-top:0; border:0;}
+@media(max-width:640px){ #disp-tabs-ocf{margin:0 -8px; padding:0 8px 2px;} .oc-cima .oc-seg{grid-template-columns:1.25fr 1fr;} .oc-cima .oc-seg button{font-size:.88rem; white-space:nowrap; padding:12px 4px;} #oc-percorso{margin-left:-10px; margin-right:-10px; border-radius:0; border-width:1px 0;} }
+@media(min-width:760px){ .oc-eroe{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:32px; align-items:end; padding:32px 34px 30px;} .oc-eroe h2{font-size:2.1rem;} .oc-eroe .oc-riprendi{margin:0;} .oc-via-corpo{padding:24px 34px 30px;} }
 /* ---------- dispensa ---------- */
 .disp-tit{font-family:var(--f-display); font-weight:700; color:var(--testo); font-size:1.02rem;
           margin:18px 0 4px; text-transform:capitalize; border-bottom:2px solid var(--azz); padding-bottom:4px;}
@@ -2535,10 +2560,10 @@ b.dubbia{color:var(--ottone-t);}
   <!-- ==================== DISPENSA MATEMATICA ==================== -->
   <div id="vista-dispensa" class="nascosto">
     <div class="card no-print" style="padding-bottom:14px">
-      <div class="oc-seg" role="group" aria-label="Quale dispensa">
+      <div class="oc-cima"><div class="oc-seg" role="group" aria-label="Quale dispensa">
         <button type="button" id="oc-s-app" aria-pressed="true">I nostri appunti</button>
         <button type="button" id="oc-s-ocf" aria-pressed="false">Corso OCF</button>
-      </div>
+      </div><button type="button" id="oc-ev-apri" aria-label="Le mie evidenziazioni" title="Le mie evidenziazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14.5l-2.5 2.5v2H9l1.8-1.8M9 14.5l2.8 2.8M9 14.5l8-9.5 3.5 3.5-8.7 8.8M4 21h16"/></svg><b id="oc-ev-n">0</b></button></div>
       <div class="disp-tabs" id="disp-tabs-app">
         <button class="disp-tab attiva" data-pan="corso"><svg class="ic" viewBox="0 0 24 24"><use href="#i-libro"/></svg> Matematica</button>
         <button class="disp-tab" data-pan="mercato"><svg class="ic" viewBox="0 0 24 24"><use href="#i-campo"/></svg> Mercato finanziario</button>
@@ -2550,7 +2575,6 @@ b.dubbia{color:var(--ottone-t);}
       </div>
       <div class="disp-tabs nascosto" id="disp-tabs-ocf"></div>
       <button type="button" class="oc-ev nascosto" id="sg-vai"><svg class="ic" viewBox="0 0 24 24"><use href="#i-segnalibro"/></svg> <span></span> <b>Riprendi</b></button>
-      <button type="button" class="oc-ev" id="oc-ev-apri">Le mie evidenziazioni <b id="oc-ev-n">0</b></button>
     </div>
     <div id="disp-ocf" class="nascosto no-print"></div>
     <button type="button" id="sg-btn" class="nascosto no-print"><svg class="ic" viewBox="0 0 24 24"><use href="#i-segnalibro"/></svg> <span>Segnalibro</span></button>
@@ -4587,7 +4611,7 @@ function applicaLapidi(s){
 function salvaLocale(){
   try{
     stato.salvatoAlle = new Date().toLocaleString('it-IT', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    stato.evid = evMap;                         // le evidenziazioni viaggiano con i progressi
+    stato.lette = ocLette; stato.evid = evMap;                         // le evidenziazioni viaggiano con i progressi
     stato.agg = Date.now();                     // timbro dell'ultimo aggiornamento: serve al confronto con il cloud
     localStorage.setItem(CHIAVE_LOCALE, JSON.stringify(stato));
     return true;
@@ -4627,7 +4651,7 @@ function normalizzaRisultati(ris){
   return ris;
 }
 function normalizzaStato(s){
-  evUnisci(s.evid);
+  evUnisci(s.evid); lettePorta(s.lette);
   if(!s.giorni || typeof s.giorni !== 'object') s.giorni = {};
   applicaLapidi(s);
   s.mis = normalizzaMisure(s.mis);
@@ -10085,6 +10109,19 @@ const evVive = () => Object.values(evMap).filter(h => !h.del && h.c !== 's');
 const sgId = k => k.startsWith('app:') ? 'segnoapp' + k.slice(4) : 'segnoocf' + ((ocPerId[k] || {o:{m:{}}}).o.m.s || '');
 const sgLeggi = id => evMap[id] && !evMap[id].del ? evMap[id] : null;
 
+// Le lezioni lette: id -> istante, positivo se letta e negativo se tolta. Vince il piu' recente.
+const CHIAVE_LETTE = 'ocf_lette';
+let ocLette = {};
+function lettePorta(o){
+  let n = 0;
+  if(o && typeof o === 'object') Object.entries(o).forEach(([k, v]) => { if(typeof v === 'number' && isFinite(v) && v && k.length < 60 && Math.abs(v) > Math.abs(ocLette[k] || 0)){ ocLette[k] = v; n++; } });
+  if(n) try{ localStorage.setItem(CHIAVE_LETTE, JSON.stringify(ocLette)); }catch(e){}
+  return n;
+}
+try{ lettePorta(JSON.parse(localStorage.getItem(CHIAVE_LETTE) || '{}')); }catch(e){}
+const ocLetta = l => ocLette[l.id] > 0;
+function ocSegnaLetta(l, si){ if(ocLetta(l) === si) return; lettePorta({[l.id]: si ? Date.now() : -Date.now()}); salvaLocale(); }
+
 const OC_MAT = [['matematica','Matematica','corso'],['mercato','Mercato finanziario','mercato'],['tributario','Tributario','tributario'],['previdenziale','Previdenziale','previdenziale'],['privato','Privato e commerciale','privato']];
 let ocCorso = null, ocCaricato = false, ocFlat = [], ocPerId = {}, ocMat = 'matematica', ocLez = null, ocVista = 'app', ocAperti = {}, ocFiltro = '', ocQ = '';
 
@@ -10116,6 +10153,7 @@ function ocCorsoValido(j){
 async function ocPrepara(){
   if(ocCaricato) return;
   try{ const t = await ocDb('readonly', s => s.get('corso')); if(t){ const j = JSON.parse(t); if(ocCorsoValido(j)) ocMonta(j); } }catch(e){}
+  try{ const u = ocPerId[localStorage.getItem('ocf_corso_ultima')]; if(u) ocMat = u.o.m.s; }catch(e){}
   ocCaricato = true;
 }
 function ocScegliFile(){
@@ -10139,7 +10177,7 @@ async function ocImporta(f){
 }
 let ocTa = null;
 function ocAvviso(x){
-  let a = $('oc-avv'); if(!a){ a = ocEl('div', 'nota'); a.id = 'oc-avv'; a.setAttribute('aria-live', 'polite'); a.style.marginTop = '12px'; $('oc-ev-apri').after(a); }
+  let a = $('oc-avv'); if(!a){ a = ocEl('div', 'nota'); a.id = 'oc-avv'; a.setAttribute('aria-live', 'polite'); a.style.marginTop = '12px'; $('oc-ev-apri').closest('.card').appendChild(a); }
   a.textContent = x; clearTimeout(ocTa); ocTa = setTimeout(() => { a.textContent = ''; }, 6000);
 }
 // Il file arriva da fuori: si ricostruisce solo cio' che serve a leggere.
@@ -10350,7 +10388,7 @@ async function ocDisegna(){
   if(ocVista !== 'app' && !app){
     const T = $('disp-tabs-ocf'); T.replaceChildren();
     T.classList.toggle('nascosto', !ocCorso || ocVista === 'evid');
-    if(ocCorso) OC_MAT.filter(m => ocCorso.materie.some(x => x.s === m[0])).forEach(m => { const b = ocBtn('disp-tab' + (m[0] === ocMat ? ' attiva' : ''), m[1], () => { ocMat = m[0]; ocQ = ''; ocVai('elenco'); }); T.appendChild(b); });
+    if(ocCorso) OC_MAT.filter(m => ocCorso.materie.some(x => x.s === m[0])).forEach(m => { const b = ocBtn('disp-tab' + (m[0] === ocMat ? ' attiva' : ''), m[1], () => { ocMat = m[0]; ocQ = ''; ocVai('elenco'); }); T.appendChild(b); if(m[0] === ocMat) requestAnimationFrame(() => { T.scrollLeft = b.offsetLeft - T.offsetLeft - 40; }); });
     if(ocVista === 'evid') ocEvid(D); else if(!ocCorso) ocVuoto(D); else if(ocVista === 'lezione' && ocLez) ocLezione(D); else ocElenco(D);
   } else $('disp-tabs-ocf').classList.add('nascosto');
   evDipingi();
@@ -10361,34 +10399,54 @@ function ocVuoto(D){
   c.appendChild(v); D.replaceChildren(c);
 }
 const ocDove = l => OC_MAT.find(m => m[0] === l.o.m.s)[1] + ' › ' + l.o.t;
-function ocListaLez(o, dove, conta){ let k = 0; o.lez.forEach(l => { if(!l.id){ dove.appendChild(ocEl('div', 'oc-sez', l.t)); return; } const b = ocBtn('oc-lez', null, () => ocApri(l)); b.append(ocEl('i', '', ++k), ocEl('span', '', l.t)); if(conta && conta[l.id]) b.appendChild(ocEl('span', 'oc-n', conta[l.id])); if(l === ocLez) b.setAttribute('aria-current', 'true'); const g = sgLeggi(sgId(l.id)); if(g && g.k === l.id){ b.classList.add('con-segno'); b.title = 'Qui c’è il segnalibro'; } dove.appendChild(b); }); }
+const OC_SPUNTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function ocListaLez(o, dove, conta, qui, tutto){
+  const L = o.lez.filter(l => l.id), c = qui ? L.indexOf(qui) : -1, da = Math.max(0, c - 1), a = c + 3, corta = !tutto && c >= 0 && L.length > 6; let k = 0;
+  o.lez.forEach(l => {
+    if(!l.id){ if(!corta) dove.appendChild(ocEl('div', 'oc-sez', l.t)); return; }
+    const i = k++; if(corta && (i < da || i >= a)) return;
+    const b = ocBtn('oc-lez', null, () => ocApri(l)), n = ocEl('i', '', i + 1);
+    if(ocLetta(l)){ b.classList.add('letta'); n.innerHTML = OC_SPUNTA; n.setAttribute('aria-label', 'Letta'); }
+    b.append(n, ocEl('span', '', l.t)); if(conta && conta[l.id]) b.appendChild(ocEl('span', 'oc-n', conta[l.id]));
+    if(l === ocLez && ocVista === 'lezione') b.setAttribute('aria-current', 'true'); if(l === qui) b.classList.add('qui');
+    const g = sgLeggi(sgId(l.id)); if(g && g.k === l.id){ b.classList.add('con-segno'); b.title = 'Qui c’è il segnalibro'; }
+    dove.appendChild(b);
+  });
+  if(corta) dove.appendChild(ocBtn('oc-tutte', 'Mostra tutte le ' + L.length + ' lezioni', () => { dove.replaceChildren(); ocListaLez(o, dove, conta, qui, true); }));
+}
 function ocElenco(D){
-  const c = ocEl('div', 'card'), i = ocEl('input', 'oc-cerca'), r = ocEl('div');
+  const c = ocEl('div', 'card'), testa = ocEl('div', 'oc-eroe'), corpo = ocEl('div', 'oc-via-corpo'), i = ocEl('input', 'oc-cerca'), r = ocEl('div'); c.id = 'oc-percorso';
+  const m = ocCorso.materie.find(x => x.s === ocMat) || ocCorso.materie[0], tutte = m.moduli.flatMap(o => o.lez.filter(l => l.id)), fatte = tutte.filter(ocLetta).length;
+  // «sei qui»: il segnalibro; se non c'e', l'ultima lezione aperta in questa materia
+  // (un segnalibro su una lezione ormai letta e' superato: si va avanti)
+  let g = sgLeggi('segnoocf' + ocMat), u = g && ocPerId[g.k]; if(u && ocLetta(u)) u = g = null;
+  if(!u){ g = null; try{ u = ocPerId[localStorage.getItem('ocf_corso_ultima')]; }catch(e){} if(u && u.o.m !== m) u = null; if(u && ocLetta(u)){ const s = ocFlat[u.i + 1]; if(s && s.o.m === m) u = s; } }
+  const t = ocEl('div'); t.append(ocEl('h2', '', OC_MAT.find(x => x[0] === m.s)[1]), ocEl('p', '', fatte ? (fatte === 1 ? '1 lezione letta su ' : fatte + ' lezioni lette su ') + tutte.length : tutte.length + ' lezioni in ' + m.moduli.length + ' moduli'));
+  const av = ocEl('div', 'oc-prog'), li = ocEl('i'); li.style.width = (100 * fatte / tutte.length) + '%'; av.appendChild(li); t.appendChild(av); testa.appendChild(t);
+  const v = u || tutte[0], b = ocBtn('oc-riprendi', null, () => g && u ? ocVaiEv(g) : ocApri(v)), x = ocEl('span'); b.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + (g && u ? 'segnalibro' : 'libro') + '"/></svg>';
+  x.append(ocEl('b', '', g && u ? 'Riprendi dal segnalibro' : u ? 'Continua a leggere' : 'Comincia da qui'), ocEl('small', '', v.o.t + ' › ' + v.t)); b.appendChild(x); testa.appendChild(b);
   i.type = 'search'; i.placeholder = 'Cerca in tutte le lezioni'; i.setAttribute('aria-label', i.placeholder); i.value = ocQ;
   const lista = () => {
     r.replaceChildren(); ocQ = i.value;
     if(ocQ.trim().length > 2){ ocCerca(ocQ, r); return; }
-    const g = sgLeggi('segnoocf' + ocMat); let u = g && ocPerId[g.k];
-    if(!u){ try{ u = ocPerId[localStorage.getItem('ocf_corso_ultima')]; }catch(e){} if(u && u.o.m.s !== ocMat) u = null; }
-    if(u){ const b = ocBtn('oc-riprendi', null, () => g ? ocVaiEv(g) : ocApri(u)), t = ocEl('span'); t.append(ocEl('b', '', g ? 'Riprendi dal segnalibro' : 'Continua a leggere'), ocEl('small', '', u.o.t + ' › ' + u.t)); b.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + (g ? 'segnalibro' : 'libro') + '"/></svg>'; b.appendChild(t); r.appendChild(b); }
-    const m = ocCorso.materie.find(x => x.s === ocMat) || ocCorso.materie[0], conta = {}; evVive().forEach(h => { conta[h.k] = (conta[h.k] || 0) + 1; });
-    let cor = null; const piu = new Set(m.moduli.map(o => o.c)).size > 1;
+    const conta = {}; evVive().forEach(h => { conta[h.k] = (conta[h.k] || 0) + 1; });
+    const piu = new Set(m.moduli.map(o => o.c)).size > 1; let cor = null, via = null;
     m.moduli.forEach((o, k) => {
-      if(piu && o.c !== cor){ cor = o.c; r.appendChild(ocEl('h3', 'oc-gruppo', cor)); }
-      const d = ocEl('details', 'oc-mod'), s = ocEl('summary'), n = o.lez.reduce((a, l) => a + (conta[l.id] || 0), 0), key = m.s + k; const tt = ocEl('span', 'oc-mt', o.t); const nl = o.lez.filter(l => l.id).length; tt.appendChild(ocEl('small', '', nl === 1 ? '1 lezione' : nl + ' lezioni')); s.appendChild(tt);
-      if(n){ const e = ocEl('span', 'oc-n', n); e.setAttribute('aria-label', n + ' evidenziazioni'); s.appendChild(e); }
-      d.appendChild(s); const q = ocEl('div'); q.style.paddingBottom = '10px'; d.appendChild(q);
-      d.ontoggle = () => { ocAperti[key] = d.open; if(d.open && !q.firstChild) ocListaLez(o, q, conta); };
-      if(ocAperti[key]) d.open = true;
-      r.appendChild(d);
+      if(!via || (piu && o.c !== cor)){ if(piu) r.appendChild(ocEl('h3', 'oc-gruppo', o.c)); cor = o.c; via = ocEl('div', 'oc-tappe'); r.appendChild(via); }
+      const L = o.lez.filter(l => l.id), f = L.filter(ocLetta).length, n = L.reduce((a, l) => a + (conta[l.id] || 0), 0), key = m.s + k, qui = u && u.o === o, fine = f === L.length;
+      const d = ocEl('details', 'oc-tappa' + (fine ? ' fatta' : '') + (qui ? ' qui' : '') + (f && !fine ? ' avviata' : '')), s = ocEl('summary'), bo = ocEl('span', 'oc-bollo', k + 1), tt = ocEl('span', 'oc-mt', o.t);
+      if(fine) bo.innerHTML = OC_SPUNTA;
+      tt.appendChild(ocEl('small', '', (fine ? (f === 1 ? 'Letta' : f + ' lezioni, tutte lette') : f ? f + ' di ' + L.length + ' lette' : L.length === 1 ? '1 lezione' : L.length + ' lezioni') + (qui ? ' · sei qui' : '')));
+      s.append(bo, tt); if(n){ const e = ocEl('span', 'oc-n', n); e.setAttribute('aria-label', n + ' evidenziazioni'); s.appendChild(e); }
+      const q = ocEl('div', 'oc-tappa-lez'); d.append(s, q);
+      const riempi = () => { if(d.open && !q.firstChild) ocListaLez(o, q, conta, qui ? u : null); };
+      d.ontoggle = () => { if(d.isConnected) ocAperti[key] = d.open; riempi(); };
+      if(key in ocAperti ? ocAperti[key] : qui) d.open = true; riempi(); via.appendChild(d);
     });
-    const p = ocEl('p', 'nota', 'Le lezioni sono salvate solo su questo dispositivo. '); p.style.marginTop = '18px';
-    const f = ocEl('div'); f.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap';
-    f.append(ocBtn('btn-s', 'Cambia file', ocScegliFile), ocBtn('btn-s', 'Togli le lezioni', () => conferma('Tolgo le lezioni da questo dispositivo? Le tue evidenziazioni restano.', async () => { try{ await ocDb('readwrite', s => s.delete('corso')); }catch(e){} ocMonta(null); ocVai('elenco'); }, 'Togli')));
-    r.append(p, f);
+    const p = ocEl('div', 'oc-gest'); p.append(ocEl('span', '', 'Lezioni salvate solo su questo dispositivo.'), ocBtn('', 'Cambia file', ocScegliFile), ocBtn('', 'Togli le lezioni', () => conferma('Tolgo le lezioni da questo dispositivo? Evidenziazioni, segnalibri e lezioni lette restano.', async () => { try{ await ocDb('readwrite', s => s.delete('corso')); }catch(e){} ocMonta(null); ocVai('elenco'); }, 'Togli'))); r.appendChild(p);
   };
-  let t; i.oninput = () => { clearTimeout(t); t = setTimeout(lista, 250); };
-  c.append(i, r); D.replaceChildren(c); lista();
+  let tm; i.oninput = () => { clearTimeout(tm); tm = setTimeout(lista, 250); };
+  corpo.append(i, r); c.append(testa, corpo); D.replaceChildren(c); lista();
 }
 const ocTesto = l => l._t || (l._t = new DOMParser().parseFromString(l.h.replace(/<p class="d-min">.*?<\/p>/g, ' ').replace(/<\/(p|li|td|th|h3|h4|summary)>|<br>/g, ' $&'), 'text/html').body.textContent.replace(/\s+/g, ' ').trim());
 function ocCerca(q, r){
@@ -10433,8 +10491,9 @@ function ocLezione(D){
   const t = ocEl('div', 'd-corpo oc-corpo'); t.id = 'oc-testo'; t.dataset.ev = l.id; const fr = ocPulisci(l.h), norme = ocImpagina(fr); t.appendChild(fr);
   const p = ocEl('div', 'oc-piede'), pr = ocFlat[l.i-1], su = ocFlat[l.i+1];
   const passo = (z, e, k) => { const b = ocBtn(k, null, () => ocApri(z)); b.append(ocEl('small', '', e), ocEl('span', '', z.t)); return b; };
-  if(pr) p.appendChild(passo(pr, 'Precedente', 'pre')); if(su) p.appendChild(passo(su, 'Successiva', 'suc'));
-  m.className = 'oc-foglio'; m.append(ocEl('h2', 'oc-tit', l.t), t); if(norme.length) m.appendChild(ocNorme(norme)); m.appendChild(p);
+  if(pr) p.appendChild(passo(pr, 'Precedente', 'pre')); if(su){ const b = passo(su, 'Successiva', 'suc'); b.onclick = () => { ocSegnaLetta(l, true); ocApri(su); }; p.appendChild(b); }
+  const le = ocBtn('oc-letta', null, () => { ocSegnaLetta(l, !ocLetta(l)); stato_(); idx.replaceChildren(); ocListaLez(l.o, idx); }), stato_ = () => { const si = ocLetta(l); le.innerHTML = OC_SPUNTA; le.appendChild(ocEl('span', '', si ? 'Lezione letta' : 'Segna come letta')); le.setAttribute('aria-pressed', si); }; stato_();
+  m.className = 'oc-foglio'; m.append(ocEl('h2', 'oc-tit', l.t), t); if(norme.length) m.appendChild(ocNorme(norme)); m.append(le, p);
   g.append(idx, m, lat); c.append(bar, g); D.replaceChildren(c); ocLato();
 }
 function ocCard(h, dove){
@@ -10809,7 +10868,7 @@ function setSync(statoSync, testo){
 
 function statoDaCaricare(remoto, locale){
   // le evidenziazioni si sommano da entrambe le copie, qualunque vinca sui progressi
-  [remoto, locale].forEach(s => s && evUnisci(s.evid));
+  [remoto, locale].forEach(s => s && (evUnisci(s.evid), lettePorta(s.lette)));
   if(!remoto) return locale;
   if(!locale) return remoto;
   // un azzeramento esplicito vince su qualunque copia più vecchia dell'azzeramento stesso
